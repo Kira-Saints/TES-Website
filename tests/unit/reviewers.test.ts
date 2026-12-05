@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { describeReach, describeTeams, describeVisibleYears, seesAllTeams, REVIEWER_YEARS, temporaryPassword, visibleYears, yearRank } from '@/lib/reviewers';
+import { describeTeams, describeVisibleYears, REVIEWER_YEARS, temporaryPassword, visibleYears, yearRank } from '@/lib/reviewers';
 import { newReviewerSchema } from '@/lib/validation';
 
 describe('visibleYears', () => {
@@ -32,15 +32,7 @@ describe('describeTeams', () => {
     expect(describeTeams(['technical'])).toBe('Technical team');
     expect(describeTeams(['design', 'technical'])).toBe('Technical and design teams');
     expect(describeTeams(['promotions', 'design', 'operations'])).toBe('Operations, design and promotions teams');
-  });
-});
-
-describe('seesAllTeams', () => {
-  it('opens every team from 3rd year up', () => {
-    expect(seesAllTeams('2')).toBe(false);
-    for (const year of ['3', '4', '5', 'pg']) expect(seesAllTeams(year)).toBe(true);
-    expect(describeReach(['technical'], '2')).toBe('Technical team');
-    expect(describeReach(['technical'], '3')).toBe('All teams');
+    expect(describeTeams(['mentor', 'technical'])).toBe('Technical and mentor teams');
   });
 });
 
@@ -67,11 +59,12 @@ describe('newReviewerSchema', () => {
 
   it('takes several teams and drops repeats', () => {
     expect(newReviewerSchema.parse({ ...valid, teams: 'technical,design,technical' }).teams).toEqual(['technical', 'design']);
+    expect(newReviewerSchema.parse({ ...valid, teams: 'mentor' }).teams).toEqual(['mentor']);
   });
 
   it('rejects first years, no team and unknown teams', () => {
     expect(newReviewerSchema.safeParse({ ...valid, yearOfStudy: '1' }).success).toBe(false);
     expect(newReviewerSchema.safeParse({ ...valid, teams: '' }).success).toBe(false);
-    expect(newReviewerSchema.safeParse({ ...valid, teams: 'technical,mentor' }).success).toBe(false);
+    expect(newReviewerSchema.safeParse({ ...valid, teams: 'technical,domain_lead' }).success).toBe(false);
   });
 });

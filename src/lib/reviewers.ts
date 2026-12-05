@@ -8,6 +8,7 @@ export const TEAMS: { value: ReviewerTeam; label: string }[] = [
   { value: 'technical', label: 'Technical' },
   { value: 'design', label: 'Design' },
   { value: 'promotions', label: 'Promotions' },
+  { value: 'mentor', label: 'Mentor' },
 ];
 
 /** "Technical team", or "Technical and design teams" for a reviewer on both. In the order of TEAMS. */
@@ -15,18 +16,6 @@ export function describeTeams(teams: readonly string[]): string {
   const labels = TEAMS.filter((entry) => teams.includes(entry.value)).map((entry, index) => (index === 0 ? entry.label : entry.label.toLowerCase()));
   if (labels.length <= 1) return `${labels[0] ?? 'No'} team`;
   return `${labels.slice(0, -1).join(', ')} and ${labels[labels.length - 1]} teams`;
-}
-
-/** From 3rd year up, reviewers see every junior applicant whatever team they chose. Mirrors public.can_review_application(). */
-export const ALL_TEAMS_FROM_YEAR = 3;
-
-export function seesAllTeams(year: string): boolean {
-  return yearRank(year) >= ALL_TEAMS_FROM_YEAR;
-}
-
-/** Whose applications a reviewer sees, by team: "All teams" from 3rd year up, otherwise their own. */
-export function describeReach(teams: readonly string[], year: string): string {
-  return seesAllTeams(year) ? 'All teams' : describeTeams(teams);
 }
 
 /** First years have nobody junior to them, so they cannot review. */
