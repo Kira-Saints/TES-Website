@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { describeVisibleYears, REVIEWER_YEARS, temporaryPassword, visibleYears, yearRank } from '@/lib/reviewers';
+import { describeReach, describeTeams, describeVisibleYears, seesAllTeams, REVIEWER_YEARS, temporaryPassword, visibleYears, yearRank } from '@/lib/reviewers';
 import { newReviewerSchema } from '@/lib/validation';
 
 describe('visibleYears', () => {
@@ -27,6 +27,23 @@ describe('describeVisibleYears', () => {
   });
 });
 
+describe('describeTeams', () => {
+  it('names one team or several, in a fixed order', () => {
+    expect(describeTeams(['technical'])).toBe('Technical team');
+    expect(describeTeams(['design', 'technical'])).toBe('Technical and design teams');
+    expect(describeTeams(['promotions', 'design', 'operations'])).toBe('Operations, design and promotions teams');
+  });
+});
+
+describe('seesAllTeams', () => {
+  it('opens every team from 3rd year up', () => {
+    expect(seesAllTeams('2')).toBe(false);
+    for (const year of ['3', '4', '5', 'pg']) expect(seesAllTeams(year)).toBe(true);
+    expect(describeReach(['technical'], '2')).toBe('Technical team');
+    expect(describeReach(['technical'], '3')).toBe('All teams');
+  });
+});
+
 describe('temporaryPassword', () => {
   it('is 20 characters without look-alike letters', () => {
     for (let i = 0; i < 50; i++) {
@@ -42,14 +59,19 @@ describe('temporaryPassword', () => {
 });
 
 describe('newReviewerSchema', () => {
-  const valid = { name: 'Asha', email: ' Asha@IIITM.ac.in ', team: 'technical', yearOfStudy: '3' };
+  const valid = { name: 'Asha', email: ' Asha@IIITM.ac.in ', teams: 'technical', yearOfStudy: '3' };
 
   it('accepts a reviewer and lowercases the email', () => {
     expect(newReviewerSchema.parse(valid).email).toBe('asha@iiitm.ac.in');
   });
 
-  it('rejects first years and unknown teams', () => {
+  it('takes several teams and drops repeats', () => {
+    expect(newReviewerSchema.parse({ ...valid, teams: 'technical,design,technical' }).teams).toEqual(['technical', 'design']);
+  });
+
+  it('rejects first years, no team and unknown teams', () => {
     expect(newReviewerSchema.safeParse({ ...valid, yearOfStudy: '1' }).success).toBe(false);
-    expect(newReviewerSchema.safeParse({ ...valid, team: 'design' }).success).toBe(false);
+    expect(newReviewerSchema.safeParse({ ...valid, teams: '' }).success).toBe(false);
+    expect(newReviewerSchema.safeParse({ ...valid, teams: 'technical,mentor' }).success).toBe(false);
   });
 });
