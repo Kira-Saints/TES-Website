@@ -120,13 +120,12 @@ a.admin-stat:hover { border-color: color-mix(in oklch, var(--text), transparent 
 .admin-field-hint { color: var(--muted); font-size: 13px; line-height: 1.5; }
 .admin-field-error { color: var(--danger); font-size: 13px; }
 
-/* Password field visibility toggle */
+/* Password field: a round show/hide mark inside the input. */
 .admin-password-control { position: relative; }
-.admin-password-control input { padding-right: 48px !important; }
-.admin-password-toggle { position: absolute; top: 50%; right: 10px; transform: translateY(-50%); display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: 0; background: transparent; color: var(--muted); cursor: pointer; transition: color .2s; }
-.admin-password-toggle:hover { color: var(--text); }
-.admin-password-toggle:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; border-radius: 3px; }
-
+.admin .admin-password-control input { padding-right: 52px; }
+.admin-password-toggle { position: absolute; top: 50%; right: 7px; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 999px; background: transparent; color: var(--muted); cursor: pointer; transform: translateY(-50%); transition: background .2s, color .2s; }
+.admin-password-toggle:hover, .admin-password-toggle[aria-pressed="true"] { background: var(--accent-soft); color: var(--text); }
+.admin-password-toggle:focus-visible { outline: 0; box-shadow: 0 0 0 3px var(--git-blue-soft); color: var(--text); }
 .admin-checkbox { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px 10px; }
 .admin-checkbox input { width: 18px; height: 18px; accent-color: var(--git-green); }
 .admin-checkbox label { font-size: 14px; }

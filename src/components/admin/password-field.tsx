@@ -1,71 +1,38 @@
-
 'use client';
 
 import { useState } from 'react';
-import type { ReactNode } from 'react';
-import type { FormState } from '@/lib/admin/form-state';
+import type { InputHTMLAttributes, ReactNode } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
+import { describe, Frame, valueOf } from '@/components/admin/fields';
+import type { FormState } from '@/lib/admin/form-state';
 
 type PasswordFieldProps = {
   name: string;
   label: string;
   state: FormState;
-  autoComplete?: string;
-  required?: boolean;
-  className?: string;
   hint?: ReactNode;
-  minLength?: number;
-};
+  className?: string;
+} & Omit<InputHTMLAttributes<HTMLInputElement>, 'name' | 'type' | 'defaultValue'>;
 
-export function PasswordField({
-  name,
-  label,
-  state,
-  autoComplete,
-  required,
-  className = '',
-  hint,
-  minLength,
-}: PasswordFieldProps) {
+/** A password input with a button that shows or hides what was typed. */
+export function PasswordField({ name, label, state, hint, className, ...input }: PasswordFieldProps) {
   const [visible, setVisible] = useState(false);
-  const errors = state.fieldErrors?.[name];
-  const value = state.values?.[name] ?? '';
-  const describedBy = [
-    hint && `${name}-hint`,
-    errors && `${name}-error`,
-  ].filter(Boolean).join(' ') || undefined;
-
+  const { errors, a11y } = describe(name, state, hint);
   return (
-    <div className={`admin-field admin-password-field ${className}`} data-invalid={errors ? '' : undefined}>
-      <label htmlFor={name}>{label}</label>
+    <Frame name={name} label={label} hint={hint} errors={errors} className={`admin-password-field ${className ?? ''}`}>
       <div className="admin-password-control">
-        <input
-          id={name}
-          name={name}
-          type={visible ? 'text' : 'password'}
-          minLength={minLength}
-          defaultValue={value}
-          autoComplete={autoComplete}
-          required={required}
-          aria-invalid={errors ? true : undefined}
-          aria-describedby={describedBy}
-        />
+        <input id={name} name={name} type={visible ? 'text' : 'password'} defaultValue={valueOf(name, state)} {...a11y} {...input} />
         <button
           type="button"
           className="admin-password-toggle"
           aria-label={visible ? 'Hide password' : 'Show password'}
           aria-pressed={visible}
+          aria-controls={name}
           onClick={() => setVisible((current) => !current)}
         >
-          {visible ? (
-            <EyeOff size={18} aria-hidden="true" />
-          ) : (
-            <Eye size={18} aria-hidden="true" />
-          )}
+          {visible ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
         </button>
       </div>
-      {hint && ( <p className="admin-field-hint" id={`${name}-hint`}> {hint} </p> )}
-      {errors && <p className="admin-field-error" id={`${name}-error`}>{errors[0]}</p>}
-    </div>
+    </Frame>
   );
 }
