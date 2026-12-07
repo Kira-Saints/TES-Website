@@ -9,6 +9,8 @@ export type FormState = {
   fieldErrors?: FieldErrors;
   /** What was submitted, so a failed form can be shown again as typed. */
   values?: Record<string, string>;
+  /** A one-time secret to show once, such as a new temporary password. Never stored or logged. */
+  secret?: string;
 };
 
 export const initialFormState: FormState = { status: 'idle' };
@@ -21,6 +23,11 @@ export function readValues(formData: FormData, keys: readonly string[]): Record<
     if (typeof value === 'string') values[key] = value;
   }
   return values;
+}
+
+/** A field sent several times, such as a group of checkboxes, joined by commas for form state. */
+export function readList(formData: FormData, key: string): string {
+  return formData.getAll(key).filter((value): value is string => typeof value === 'string').join(',');
 }
 
 export function invalid(error: z.ZodError, values: Record<string, string>): FormState {
